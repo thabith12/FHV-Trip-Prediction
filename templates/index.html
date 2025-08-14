@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FHV Trip Prediction Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4bb543;
+            --error-color: #ff3333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7ff;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+            font-size: 15px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            transition: var(--transition);
+            background-color: var(--light-color);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            transition: var(--transition);
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 0;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        #result.show {
+            max-height: 500px;
+            opacity: 1;
+            padding: 20px;
+        }
+
+        .result-success {
+            background-color: rgba(75, 181, 67, 0.1);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .result-error {
+            background-color: rgba(255, 51, 51, 0.1);
+            border-left: 4px solid var(--error-color);
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        .result-item {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .result-item strong {
+            width: 180px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: 400;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px auto;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .result-item {
+                flex-direction: column;
+            }
+            
+            .result-item strong {
+                width: auto;
+                margin-bottom: 3px;
+            }
+        }
+
+        /* Animation for the predict button */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            margin: 0 auto;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-loading .spinner {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FHV Trip Prediction</h1>
+            <p>Predict daily trip volume for For-Hire Vehicle bases</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-group">
+                <label for="base">Select Base</label>
+                <select id="base" class="form-control">
+                    {% for base in bases %}
+                    <option value="{{ base[0] }}">{{ base[0] }} - {{ base[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="date">Prediction Date</label>
+                <input type="date" id="date" class="form-control" required>
+            </div>
+            
+            <button id="predictBtn" class="btn btn-pulse" onclick="predictTrips()">
+                <span>Predict Trips</span>
+                <div class="spinner"></div>
+            </button>
+            
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>FHV Trip Prediction Dashboard &copy; 2023</p>
+    </div>
+
+    <script>
+        function predictTrips() {
+            const dateInput = document.getElementById('date').value;
+            const base = document.getElementById('base').value;
+            const resultDiv = document.getElementById('result');
+            const predictBtn = document.getElementById('predictBtn');
+            
+            if (!dateInput) {
+                showResult('error', 'Please select a date');
+                return;
+            }
+            
+            // Show loading state
+            predictBtn.disabled = true;
+            predictBtn.classList.add('btn-loading');
+            
+            fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    date: dateInput,
+                    base: base
+                }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showResult('success', `
+                        <h3 class="result-title">Prediction Result</h3>
+                        <div class="result-item">
+                            <strong>Date:</strong>
+                            <span class="result-value">${data.date} (${data.day_of_week})</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Base:</strong>
+                            <span class="result-value">${base}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Predicted Trips:</strong>
+                            <span class="result-value">${Math.round(data.prediction).toLocaleString()}</span>
+                        </div>
+                    `);
+                } else {
+                    showResult('error', `Error: ${data.message}`);
+                }
+            })
+            .catch(error => {
+                showResult('error', 'Error making prediction. Please try again.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                predictBtn.disabled = false;
+                predictBtn.classList.remove('btn-loading');
+            });
+        }
+        
+        function showResult(type, content) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = type === 'success' ? 'result-success' : 'result-error';
+            resultDiv.innerHTML = content;
+            resultDiv.classList.add('show');
+            
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // Set default date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const formattedDate = tomorrow.toISOString().split('T')[0];
+        document.getElementById('date').value = formattedDate;
+        
+        // Add animation to the predict button on hover
+        const predictBtn = document.getElementById('predictBtn');
+        predictBtn.addEventListener('mouseenter', () => {
+            predictBtn.classList.add('btn-pulse');
+        });
+        
+        predictBtn.addEventListener('mouseleave', () => {
+            predictBtn.classList.remove('btn-pulse');
+        });
+    </script>
+</body>
+</html>
